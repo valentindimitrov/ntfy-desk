@@ -5,7 +5,7 @@
   "description": "Pins the Cloudflare Wrangler CLI that deploys the website, outside the extension's dependencies.",
   "license": "Apache-2.0",
   "devDependencies": {
-    "wrangler": "4.165.0"
+    "wrangler": "4.168.0"
   },
   "packageManager": "pnpm@12.14.0"
 }
