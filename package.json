@@ -40,7 +40,7 @@
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "fake-indexeddb": "6.2.7",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
