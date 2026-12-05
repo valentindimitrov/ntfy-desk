@@ -44,7 +44,7 @@
     "fake-indexeddb": "6.2.7",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8",
+    "vite": "^8.4.1",
     "vite-plus": "1.7.0",
     "vitest": "5.1.0",
     "web-ext": "^10.5.0",
