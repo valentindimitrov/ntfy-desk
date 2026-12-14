@@ -1,6 +1,6 @@
 # ntfy Desk website
 
-The public site for https://ntfy-desk.minddevops.eu: a home page, the setup instructions and the privacy policy. Static HTML and CSS, built with Vite. The pages run no script and load nothing from other sites.
+The public site for https://ntfy-desk.minddevops.eu: a home page, the setup instructions, the privacy policy and a demo of the extension. Static HTML and CSS, built with Vite. The pages run no script and load nothing from other sites; only the demo's frame runs the extension's code ([Demo](#demo)).
 
 From the repository root:
 
@@ -18,7 +18,8 @@ The site is live since 2026-11-23: every push to `main` that passes CI deploys i
 
 | File | What it is |
 |---|---|
-| `index.html`, `setup-instructions.html`, `privacy-policy.html`, `404.html` | The pages. Their text is written here by hand, from `README.md` and the code. |
+| `index.html`, `setup-instructions.html`, `privacy-policy.html`, `demo.html`, `404.html` | The pages. Their text is written here by hand, from `README.md` and the code. |
+| `demo-frame.html`, `demo/` | The demo's frame: built from the extension's popup page, with the stand-ins in `demo/` ([Demo](#demo)). |
 | `site.ts` | The parts the pages share, filled in at build time: header, footer, install list, screenshots, privacy policy, Content-Security-Policy and the `_headers` file. |
 | `install.ts` | Where the extension can be installed from. An empty store URL is shown as "coming soon". |
 | `markdown.ts` | Converts `PRIVACY.md` for the privacy policy page. |
@@ -55,6 +56,19 @@ Each screenshot also comes in smaller copies (`<name>-<scheme>-<width>w.webp`, w
 
 Run one Chromium at a time, and look at the new files before committing them: the times ("4m ago") and file sizes change with every run.
 
+## Demo
+
+`/demo` (`demo.html`) shows the extension's popup in a frame, `/demo-frame`, where a visitor can use it with sample topics and messages: the inbox, Send and the five Settings tabs. The frame is the extension's own code, not a copy, so it can't drift from it:
+
+- `demo-frame.html` is only the build's entry: `renderDemoFrame` in `site.ts` replaces it with `entrypoints/popup/index.html`, with `demo/frame.ts` as its script. That script runs the real background (`entrypoints/background.ts`), then the popup's `main.ts`, in the same page.
+- The website build resolves `wxt/browser` to `demo/browser.ts` (`vite.config.ts`): storage in memory, the popup's messages to the background's listener, and in the page what the browser would show: desktop notifications as cards in the frame's corner (marked as drawn by the demo), a note where the extension would open a tab, and the file dialog the extension opens in a window. Every permission counts as granted. It shows the Chromium version (`import.meta.env.BROWSER`).
+- `demo/server.ts` replaces `fetch` in the frame with an ntfy server inside the page, at `https://ntfy.example.com`: the `/auth` check, polls, the JSON stream, publishing (with attachments, click URLs, Markdown and delays) and deleting. Any other address fails like an unreachable host, and the frame's Content-Security-Policy (`DEMO_FRAME_POLICY`) allows no connection, so nothing typed in the demo leaves the browser.
+- `demo/sample.ts` holds the invented server, topics, messages and settings, the same story as the screenshots. A new message arrives on `deploys` a few seconds after the start, to show a live message with its notification.
+- Below 800 pixels wide the frame shows the extension's tab view (`?mode=page`), which fits narrow screens.
+- Queued attachments are kept in the site's IndexedDB, as in the extension; the demo clears them at every start, as a browser start does.
+
+`tests/unit/website.test.ts` checks the frame (the popup's page, scripts from the site only, its policy and headers); `tests/unit/website-demo.test.ts` checks the server and that `demo/browser.ts` has every extension API the code calls.
+
 ## Search engines
 
 What search engines read is checked by `tests/unit/website.test.ts`: a description of 50 to 160 characters on every page (a result shows about that much), one `h1`, a canonical address equal to the page's address, and a sitemap that lists exactly the public pages (`PAGES` in the test; the 404 page is `noindex` and stays out). The home page carries `WebSite` structured data (`STRUCTURED_DATA` in `site.ts`), so results can show the name "ntfy Desk" instead of the domain. It is a JSON-LD data block: browsers don't run it, so the Content-Security-Policy still allows no script.
@@ -72,6 +86,8 @@ The pages' Open Graph tags point at `/social-card.png`. It is rendered from `med
 ## Security headers
 
 `site.ts` holds the Content-Security-Policy: `default-src 'none'`, with styles, images and fonts from the site itself only. No scripts, frames, forms or connections. The built pages carry it in a meta tag, and `_headers` sends it as a header together with `frame-ancestors 'none'`, HSTS (this host only), `nosniff`, a referrer policy and a permissions policy. Fingerprinted files under `/assets/` are cached for a year; HTML is revalidated.
+
+Two addresses replace that policy in `_headers` (`! Content-Security-Policy`, then their own): `/demo` also allows a frame from the site (`DEMO_PAGE_POLICY`), and `/demo-frame` allows scripts from the site, inline styles (the popup's page has them), no connection, and being framed by the site only (`DEMO_FRAME_POLICY`, `frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`, `X-Robots-Tag: noindex`).
 
 Vite's preview doesn't apply `_headers` and answers an unknown address with an empty 404. To see the site as Cloudflare serves it, with the headers, clean addresses and `404.html`:
 

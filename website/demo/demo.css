@@ -1,0 +1,99 @@
+/* The demo frame's own parts (ui.ts): simulated desktop notifications and notes, in the extension's colours */
+
+.demo-toasts {
+  position: fixed;
+  top: 54px;
+  right: 12px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+.demo-toast {
+  position: relative;
+  padding: 10px 36px 12px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: auto;
+}
+
+.demo-toast-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.demo-notification .demo-toast-label::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: url('../../public/icon/32.png') center / contain no-repeat;
+}
+
+.demo-toast-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.demo-toast-close:hover {
+  background: var(--accent-tint);
+}
+
+.demo-notification-body {
+  display: block;
+  width: 100%;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.demo-notification-body > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.demo-notification-title {
+  font-weight: 600;
+}
+
+.demo-notification-context {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.demo-notification-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.demo-toast :focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}

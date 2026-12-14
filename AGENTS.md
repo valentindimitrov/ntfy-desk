@@ -2,7 +2,7 @@
 
 Browser extension (WXT 0.21, TypeScript, MV3 for Chrome and Firefox) to send and receive ntfy notifications. User-facing docs: `README.md`. How it works and why (receiving, storage, security model, why not WebSockets): `ARCHITECTURE.md`; update it when the design changes.
 
-The public website (`https://ntfy-desk.minddevops.eu`) is in `website/`: read `website/AGENTS.md` before changing it, and update its pages when a feature they describe changes.
+The public website (`https://ntfy-desk.minddevops.eu`) is in `website/`: read `website/AGENTS.md` before changing it, and update its pages when a feature they describe changes. Its demo (`/demo`, `website/demo/`) runs the real popup and background code with stand-ins for the extension APIs and the ntfy server: a new `browser.*` call needs its stand-in in `website/demo/browser.ts` (`tests/unit/website-demo.test.ts` fails until it has one).
 
 ## Commands
 

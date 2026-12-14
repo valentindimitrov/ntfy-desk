@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Try ntfy Desk in your browser, without installing it: the extension's real inbox, Send form and settings, with sample topics and messages."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://ntfy-desk.minddevops.eu/demo" />
+    <meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b2124" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="../public/icon/32.png" />
+    <link rel="stylesheet" href="./website.css" />
+    <title>Try ntfy Desk in your browser</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ntfy Desk" />
+    <meta property="og:url" content="https://ntfy-desk.minddevops.eu/demo" />
+    <meta property="og:title" content="Try ntfy Desk in your browser" />
+    <meta
+      property="og:description"
+      content="Try ntfy Desk in your browser, without installing it: the extension's real inbox, Send form and settings, with sample topics and messages."
+    />
+    <meta property="og:image" content="https://ntfy-desk.minddevops.eu/social-card.png" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1254" />
+    <meta property="og:image:alt" content="ntfy Desk: send and receive ntfy notifications in your browser" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#demo">Skip to the demo</a>
+    <!-- site:header -->
+    <main class="demo-page wrap">
+      <div class="demo-intro">
+        <h1>Try ntfy Desk</h1>
+        <p>
+          This is the extension's own popup, running in the page with sample topics and messages. Read the inbox, send a message, change the
+          settings: nothing to install, and nothing leaves your browser.
+        </p>
+      </div>
+      <div class="demo-layout">
+        <div class="demo-window" id="demo">
+          <div class="demo-toolbar" aria-hidden="true">
+            <span class="demo-dots"><i></i><i></i><i></i></span>
+            <span class="demo-address">blog.example.org/quiet-notifications</span>
+            <span class="demo-action"></span>
+          </div>
+          <iframe
+            class="demo-frame"
+            src="/demo-frame"
+            width="800"
+            height="600"
+            title="ntfy Desk demo: the extension's popup with sample topics and messages"
+            allow="clipboard-write"
+          ></iframe>
+          <noscript><p class="demo-noscript">The demo runs the extension's code: it needs JavaScript.</p></noscript>
+        </div>
+        <aside class="demo-notes" aria-labelledby="demo-try-title">
+          <h2 id="demo-try-title">Things to try</h2>
+          <ul>
+            <li><strong>Inbox:</strong> pick a topic on the left, search, mark messages as read or delete them.</li>
+            <li>
+              <strong>Send:</strong> choose a topic, a priority and tags, and send. The message comes back into the inbox, as it would from
+              your server. The topic <em>home-lab</em> has send defaults: high priority and the tag <em>warning</em>.
+            </li>
+            <li>
+              <strong>Wait a few seconds:</strong> a new message arrives on <em>deploys</em>, with its desktop notification. That topic
+              notifies only for high and urgent messages; <em>backups</em> never does.
+            </li>
+            <li>
+              <strong>Settings</strong> (the gear): the server, the topics with their notification rules, how many messages to keep, the
+              theme and layout, keyboard shortcuts and backups.
+            </li>
+          </ul>
+          <h2>What is different here</h2>
+          <ul>
+            <li>
+              The ntfy server, <em>ntfy.example.com</em>, is part of this page, with invented messages. The demo can't connect to any
+              server, yours included.
+            </li>
+            <li>
+              Desktop notifications are drawn inside the demo, and what would open a browser tab tells you so instead. Settings and messages
+              last until you leave the page.
+            </li>
+            <li>Below 800 pixels wide, the demo shows the extension's tab view, which fits a narrow screen.</li>
+          </ul>
+          <a class="primary-button" href="/setup-instructions">Get started <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </main>
+    <!-- site:footer -->
+  </body>
+</html>

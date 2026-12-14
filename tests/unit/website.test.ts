@@ -12,12 +12,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INSTALL } from '@/website/install';
 import { renderMarkdown } from '@/website/markdown';
 import { shotWidths } from '@/website/shot-sizes';
-import { CONTENT_SECURITY_POLICY, SITE_URL, STRUCTURED_DATA } from '@/website/site';
+import { CONTENT_SECURITY_POLICY, DEMO_FRAME_POLICY, DEMO_PAGE_POLICY, SITE_URL, STRUCTURED_DATA } from '@/website/site';
 
 const PAGES = [
   { file: 'index.html', route: '/' },
   { file: 'setup-instructions.html', route: '/setup-instructions' },
   { file: 'privacy-policy.html', route: '/privacy-policy' },
+  { file: 'demo.html', route: '/demo' },
   { file: '404.html', route: undefined },
 ];
 /** The store listings configured in install.ts: the only store addresses a page may contain */
@@ -57,12 +58,15 @@ afterAll(() => rmSync(output, { recursive: true, force: true }));
 describe.each(PAGES)('website page $file', ({ file, route }) => {
   it('loads nothing from another site', () => {
     const document = page(file);
-    // The home page's JSON-LD is data that no browser runs; any other script is refused
+    // The home page's JSON-LD is data that no browser runs; any other script is refused. The demo page
+    // frames the demo frame, from this site, and nothing else.
     expect(
-      document.querySelectorAll('script:not([type="application/ld+json"]), iframe, object, embed, video, audio, form, style, [style]'),
+      document.querySelectorAll('script:not([type="application/ld+json"]), object, embed, video, audio, form, style, [style]'),
     ).toHaveLength(0);
+    const frames = [...document.querySelectorAll('iframe')].map((frame) => frame.getAttribute('src'));
+    expect(frames).toEqual(file === 'demo.html' ? ['/demo-frame'] : []);
     expect(document.querySelectorAll('script')).toHaveLength(file === 'index.html' ? 1 : 0);
-    const loaded = [...document.querySelectorAll('*')].flatMap((element) => [
+    const loaded = [...document.querySelectorAll(':not(iframe)')].flatMap((element) => [
       ...LOADING.map((name) => element.getAttribute(name)),
       // A stylesheet or icon is fetched; a canonical link is only an address
       element.tagName === 'LINK' && element.getAttribute('rel') !== 'canonical' ? element.getAttribute('href') : null,
@@ -73,7 +77,9 @@ describe.each(PAGES)('website page $file', ({ file, route }) => {
       expect(url, `${file} loads ${url}`).toMatch(/^\/(?!\/)/);
       expect(existsSync(join(output, url)), `${file}: ${url} is missing from the build`).toBe(true);
     }
-    expect(document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')).toBe(CONTENT_SECURITY_POLICY);
+    expect(document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')).toBe(
+      file === 'demo.html' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY,
+    );
   });
 
   it('has no external address in its stylesheet', () => {
@@ -281,5 +287,54 @@ describe('website', () => {
     }
     // The guide moved: links to its old address keep working
     expect(readFileSync(join(output, '_redirects'), 'utf8')).toMatch(/^\/getting-started \/setup-instructions 301$/m);
+  });
+});
+
+describe('website demo frame', () => {
+  let frame: Document;
+  let html: string;
+  beforeAll(() => {
+    html = readFileSync(join(output, 'demo-frame.html'), 'utf8');
+    const window = new Window({ url: `${SITE_URL}/demo-frame` });
+    window.document.write(html);
+    frame = window.document as unknown as Document;
+  });
+
+  it("is the extension's popup page, with the demo's script instead of the popup's", () => {
+    const ids = (document: { querySelectorAll(selector: string): ArrayLike<{ id: string }> }) =>
+      Array.from(document.querySelectorAll('[id]'), ({ id }) => id).sort();
+    const popup = new Window();
+    popup.document.write(readFileSync(resolve('entrypoints/popup/index.html'), 'utf8'));
+    expect(ids(frame)).toEqual(ids(popup.document));
+    expect(ids(frame).length).toBeGreaterThan(100);
+  });
+
+  it('runs scripts of this site only, connects nowhere and stays out of search engines', () => {
+    expect(frame.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')).toBe(DEMO_FRAME_POLICY);
+    expect(DEMO_FRAME_POLICY).toContain("default-src 'none'");
+    expect(DEMO_FRAME_POLICY).toContain("script-src 'self';");
+    expect(DEMO_FRAME_POLICY).toContain("connect-src 'none'");
+    expect(DEMO_FRAME_POLICY).not.toMatch(/unsafe-eval|https?:|\*|data:/);
+    expect(frame.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
+    const scripts = [...frame.querySelectorAll('script')];
+    expect(scripts.length).toBeGreaterThan(0);
+    for (const script of scripts) {
+      expect(script.getAttribute('src')).toMatch(/^\/assets\/[\w-]+\.js$/);
+      expect(script.textContent).toBe('');
+    }
+    for (const url of [...frame.querySelectorAll('[src], link[href]')].map(
+      (element) => element.getAttribute('src') ?? element.getAttribute('href')!,
+    )) {
+      expect(url).toMatch(/^\/(?!\/)/);
+      expect(existsSync(join(output, url)), `${url} is missing from the build`).toBe(true);
+    }
+    const headers = readFileSync(join(output, '_headers'), 'utf8');
+    expect(headers).toContain(
+      `/demo-frame\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${DEMO_FRAME_POLICY}; frame-ancestors 'self'\n  X-Frame-Options: SAMEORIGIN\n  X-Robots-Tag: noindex\n`,
+    );
+    expect(headers).toContain(
+      `/demo\n  ! Content-Security-Policy\n  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'\n`,
+    );
+    expect(DEMO_PAGE_POLICY).toBe(`${CONTENT_SECURITY_POLICY}; frame-src 'self'`);
   });
 });

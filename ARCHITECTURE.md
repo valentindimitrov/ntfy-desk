@@ -59,6 +59,7 @@ The background owns the subscription, catch-up polls, received-message history, 
 | `utils/markdown.ts` | A small Markdown renderer that builds DOM nodes (no `innerHTML`). |
 | `utils/zip.ts`, `utils/stored-files.ts` | Several attachments as one ZIP; attachments waiting for the next send. |
 | `utils/extension-tab.ts` | Opens or focuses the extension's own tab. |
+| `website/demo/` | The website's demo (`/demo`): the popup's own page and code and the background's, run together in one page with stand-ins for the extension APIs (`browser.ts`, which the website build uses for `wxt/browser`) and an ntfy server inside the page (`server.ts`) that replaces `fetch`. Nothing in the demo can reach a network: its frame's Content-Security-Policy allows no connection. Not part of the extension's packages. |
 
 ## Configuration and storage
 
@@ -287,6 +288,7 @@ The trade-offs accepted:
 ## Testing
 
 - **Unit tests** (`tests/unit/`) use Vitest with WXT's fake browser. The fake ntfy server in `tests/unit/helpers/fake-ntfy.ts` implements `fetch` with ntfy v2.29's `since=` semantics. Its `FakeStream` accepts, refuses, delivers to and ends subscriptions. A delivery resolves once the receiver has handled the line. Popup tests load the real `index.html` in happy-dom. IndexedDB comes from `fake-indexeddb`, fresh for each test. `regressions.test.ts` and `security.test.ts` hold one test per review finding.
+- **Website demo** (`tests/unit/website-demo.test.ts`): the demo's ntfy server answers the extension's own publish, poll and stream functions as ntfy does and refuses every other address, and its extension API stand-ins cover every `browser.*` call in `entrypoints/` and `utils/`: a new API call fails that test until `website/demo/browser.ts` has it.
 - **End-to-end tests** (`tests/e2e/`) run the built extension in Playwright's Chromium against `tests/e2e/ntfy-server.ts`, a real HTTP server with the JSON stream. The server accepts credentials only in the `Authorization` header, so the tests verify that credentials travel through that header.
 - **Checks**: `pnpm check` (format, lint with type checking, unit tests), `pnpm test:e2e`, `pnpm lint:firefox` (Mozilla's add-on checks). CI runs all three.
 - **Tooling security**. The workspace pins patched versions of `node-forge` and `fast-uri` for their affected transitive callers. Firefox's add-on linter still uses `deepmerge` 4.3.1. A pnpm patch blocks prototype poisoning through `__proto__` in both inputs, and a regression test exercises the installed package. Version-based scanners can still flag it until an upstream release incorporates a fix. [deepmerge advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)

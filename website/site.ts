@@ -1,7 +1,8 @@
 // The parts the pages share, put into the HTML when the site is built (website/vite.config.ts):
 // header, footer, the install list, the screenshots and the privacy policy from PRIVACY.md.
-// The pages are static: nothing here runs in the visitor's browser. Links in the shared parts start at
-// the site's root, because the 404 page is served at any address.
+// The pages are static: nothing here runs in the visitor's browser (the demo frame runs the extension's own
+// code, README.md "Demo"). Links in the shared parts start at the site's root, because the 404 page is served
+// at any address.
 
 import { readFileSync } from 'node:fs';
 import { INSTALL } from './install.ts';
@@ -20,6 +21,18 @@ export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 export const CONTENT_SECURITY_POLICY =
   "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 
+/** The demo page (/demo): the same, and the one frame it shows, the demo frame from this site */
+export const DEMO_PAGE_POLICY = `${CONTENT_SECURITY_POLICY}; frame-src 'self'`;
+
+/**
+ * The demo frame (/demo-frame): the extension's popup and background code run there, so it is the one page
+ * with scripts, from this site only. No connection to anything (connect-src 'none'): its ntfy server is
+ * code in the page (website/demo/server.ts). Inline styles because the popup's own page has them, as the
+ * extension's packages do.
+ */
+export const DEMO_FRAME_POLICY =
+  "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'";
+
 /**
  * Cloudflare's _headers file: the policy above and the other security headers, long caching for fingerprinted
  * files, and noindex on the workers.dev addresses of pull request previews
@@ -31,6 +44,17 @@ export const HEADERS_FILE = `/*
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+/demo
+  ! Content-Security-Policy
+  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'
+
+/demo-frame
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: ${DEMO_FRAME_POLICY}; frame-ancestors 'self'
+  X-Frame-Options: SAMEORIGIN
+  X-Robots-Tag: noindex
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -192,7 +216,33 @@ export function renderPage(html: string, page: string, root: string, production:
   if (production) {
     output = output.replace(
       '<meta charset="UTF-8" />',
-      () => `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}" />`,
+      () =>
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${page === 'demo' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY}" />`,
+    );
+  }
+  return output;
+}
+
+/**
+ * The demo frame: the extension's own popup page (entrypoints/popup/index.html), unchanged but for its script,
+ * which becomes the demo's (website/demo/frame.ts runs the popup's main.ts after the background), its icon's
+ * address, which is a file of the extension's public folder, and the head: no search engine indexes it, and
+ * the build gives it its own policy. `demo-frame.html` itself is only the entry the build is given.
+ */
+export function renderDemoFrame(root: string, production: boolean): string {
+  const popup = readFileSync(`${root}/../entrypoints/popup/index.html`, 'utf8');
+  const replace = (html: string, from: string, to: string) => {
+    if (!html.includes(from)) throw new Error(`entrypoints/popup/index.html has no ${from}: update renderDemoFrame`);
+    return html.replace(from, () => to);
+  };
+  let output = replace(popup, '<script type="module" src="./main.ts"></script>', '<script type="module" src="./demo/frame.ts"></script>');
+  output = replace(output, 'src="/icon/48.png"', 'src="../public/icon/48.png"');
+  output = replace(output, '<title>ntfy Desk</title>', '<meta name="robots" content="noindex" />\n    <title>ntfy Desk demo</title>');
+  if (production) {
+    output = replace(
+      output,
+      '<meta charset="UTF-8" />',
+      `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${DEMO_FRAME_POLICY}" />`,
     );
   }
   return output;
