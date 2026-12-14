@@ -34,9 +34,13 @@ Other fields: license Apache-2.0 (1.0.0 was submitted as GPL-3.0-only); the priv
 
 `README.md` has the repository description, website and topics.
 
+## Product Hunt (`product-hunt/`)
+
+`README.md` has the launch form's fields, the images and how to remake them, and launch-day notes; `first-comment.md` is the maker's first comment. The launch draft exists on Product Hunt since 2026-12-14 (launch 1361943), not submitted.
+
 ## Images
 
-Screenshots come from the real extension: `pnpm website:screenshots` captures the website's screenshots and then writes the store's from them (`scripts/store-screenshots.ts`, also `pnpm store:screenshots`) into `screenshots/`: `overview-light.png` and `overview-dark.png`, 1280 × 800 px PNG without alpha, for the Chrome Web Store and Firefox Add-ons. The same script draws the Chrome Web Store promo tiles into `chrome-web-store/` from the extension's icon and README claims (`--tiles` or `--screenshots` makes only those). None of the images are part of the sources ZIP. The GitHub social preview is still to make. Each store needs:
+Screenshots come from the real extension: `pnpm website:screenshots` captures the website's screenshots and then writes the store's from them (`scripts/store-screenshots.ts`, also `pnpm store:screenshots`) into `screenshots/`: `overview-light.png` and `overview-dark.png`, 1280 × 800 px PNG without alpha, for the Chrome Web Store and Firefox Add-ons. The same script draws the Chrome Web Store promo tiles into `chrome-web-store/` from the extension's icon and README claims (`--tiles` or `--screenshots` makes only those). None of the images are part of the sources ZIP (nor are the Product Hunt images). The GitHub social preview is still to make. Each store needs:
 
 | Store | Image | Size | Count |
 |---|---|---|---|

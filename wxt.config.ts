@@ -21,6 +21,7 @@ export default defineConfig({
       'tests/unit/website.test.ts',
       'assets/store-listings/screenshots/**',
       'assets/store-listings/chrome-web-store/*.png',
+      'assets/store-listings/product-hunt/*.png',
       'scripts/store-screenshots.ts',
       'scripts/chrome-oauth.ts',
       'tests/unit/chrome-oauth.test.ts',
