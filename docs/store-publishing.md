@@ -28,7 +28,7 @@ gh workflow run publish-stores.yml --ref main -f version=1.0.1 -f submit=true   
 
 The store jobs install nothing: `scripts/publish-stores.ts` imports only Node built-ins and `crx3.ts`, `sign-chrome.ts` and `validate-packages.ts`, which do the same. Credentials are removed from the environment when the script starts. Every request has a time limit and refuses redirects. Errors show the HTTP status and the API's own message with any credential replaced by `[redacted]`, never a request or a raw response.
 
-When the Chrome job fails after the upload but before `publish`, the new package stays as a draft in the dashboard: submit it there or run the workflow again. AMO refuses a version it already has (HTTP 409).
+When the Chrome job fails after the upload but before `publish`, the new package stays as a draft in the dashboard: submit it there or run the workflow again. AMO refuses a version it already has (HTTP 409). An AMO upload refused with HTTP 403 and a request to accept the Firefox Add-on Distribution Agreement and the review policies needs the owner to accept them on the [API key page](https://addons.mozilla.org/developers/addon/api/key/) (it happened on 2026-12-15, with the key unchanged); then rerun the failed job (`gh run rerun <run> --failed`).
 
 ## Settings it needs
 
