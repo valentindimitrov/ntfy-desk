@@ -37,17 +37,18 @@ export const DEMO_FRAME_POLICY =
  * Cloudflare's _headers file: the policy above and the other security headers, long caching for fingerprinted
  * files, and noindex on the workers.dev addresses of pull request previews
  */
+/*
+ * The header's policy for every address: the home page's, which allows the demo frame. A browser enforces it together
+ * with each page's own policy (the meta tag), so the other pages still allow no frame. Cloudflare doesn't remove the
+ * header for the home page alone ('! Content-Security-Policy' under '/' left both in place), so it can't differ there.
+ */
 export const HEADERS_FILE = `/*
-  Content-Security-Policy: ${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'
+  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-
-/
-  ! Content-Security-Policy
-  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'
 
 /demo-frame
   ! Content-Security-Policy

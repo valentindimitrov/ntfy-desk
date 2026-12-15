@@ -86,9 +86,9 @@ The pages' Open Graph tags point at `/social-card.png`. It is rendered from `med
 
 ## Security headers
 
-`site.ts` holds the Content-Security-Policy: `default-src 'none'`, with styles, images and fonts from the site itself only. No scripts, frames, forms or connections. The built pages carry it in a meta tag, and `_headers` sends it as a header together with `frame-ancestors 'none'`, HSTS (this host only), `nosniff`, a referrer policy and a permissions policy. Fingerprinted files under `/assets/` are cached for a year; HTML is revalidated.
+`site.ts` holds the Content-Security-Policy: `default-src 'none'`, with styles, images and fonts from the site itself only. No scripts, frames, forms or connections. The built pages carry it in a meta tag (the home page's also allows a frame from the site, `DEMO_PAGE_POLICY`, for the demo), and `_headers` sends the home page's as a header for every address, together with `frame-ancestors 'none'`, HSTS (this host only), `nosniff`, a referrer policy and a permissions policy. Fingerprinted files under `/assets/` are cached for a year; HTML is revalidated.
 
-Two addresses replace that policy in `_headers` (`! Content-Security-Policy`, then their own): the home page, `/`, also allows a frame from the site (`DEMO_PAGE_POLICY`), and `/demo-frame` allows scripts from the site, inline styles (the popup's page has them), no connection, and being framed by the site only (`DEMO_FRAME_POLICY`, `frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`, `X-Robots-Tag: noindex`).
+A browser enforces the header and the meta tag together, so only the home page can show a frame. The header is the same everywhere because Cloudflare didn't remove it for `/` alone: a `/` rule with `! Content-Security-Policy` left both policies on the home page, and the stricter one blocked the demo. `/demo-frame` replaces it (`! Content-Security-Policy`, then its own; this one works) and allows scripts from the site, inline styles (the popup's page has them), no connection, and being framed by the site only (`DEMO_FRAME_POLICY`, `frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`, `X-Robots-Tag: noindex`).
 
 Vite's preview doesn't apply `_headers` and answers an unknown address with an empty 404. To see the site as Cloudflare serves it, with the headers, clean addresses and `404.html`:
 

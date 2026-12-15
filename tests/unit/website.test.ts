@@ -267,7 +267,11 @@ describe('website', () => {
     const license = readFileSync(join(output, 'LICENSE.txt'), 'utf8');
     for (const part of ['LICENSE', 'NOTICE.md', 'public/fonts/LICENSE.txt']) expect(license).toContain(readFileSync(resolve(part), 'utf8'));
     const headers = readFileSync(join(output, '_headers'), 'utf8');
-    expect(headers).toContain(`Content-Security-Policy: ${CONTENT_SECURITY_POLICY}; frame-ancestors 'none'`);
+    // The header allows the home page's demo frame; each page's own policy (checked above) narrows it again
+    expect(headers).toMatch(/^\/\*\n {2}Content-Security-Policy: (.+)$/m);
+    expect(/^\/\*\n {2}Content-Security-Policy: (.+)$/m.exec(headers)![1]).toBe(`${DEMO_PAGE_POLICY}; frame-ancestors 'none'`);
+    // One policy per address: Cloudflare kept both when one was removed for '/'
+    expect(headers.match(/^ {2}Content-Security-Policy:/gm)).toHaveLength(2);
     // Pull request previews (pr-<number>-….workers.dev) stay out of search engines
     expect(headers).toMatch(/^https:\/\/:version\.:subdomain\.workers\.dev\/\*\n {2}X-Robots-Tag: noindex$/m);
     expect(CONTENT_SECURITY_POLICY).toContain("default-src 'none'");
@@ -331,7 +335,6 @@ describe('website demo frame', () => {
     expect(headers).toContain(
       `/demo-frame\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${DEMO_FRAME_POLICY}; frame-ancestors 'self'\n  X-Frame-Options: SAMEORIGIN\n  X-Robots-Tag: noindex\n`,
     );
-    expect(headers).toContain(`/\n  ! Content-Security-Policy\n  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'\n`);
     expect(DEMO_PAGE_POLICY).toBe(`${CONTENT_SECURITY_POLICY}; frame-src 'self'`);
     // The demo had a page of its own before it moved to the top of the home page
     expect(readFileSync(join(output, '_redirects'), 'utf8')).toMatch(/^\/demo \/#try 301$/m);
