@@ -78,7 +78,6 @@ export default defineConfig(({ command }) => ({
         'setup-instructions': fromHere('./setup-instructions.html'),
         'privacy-policy': fromHere('./privacy-policy.html'),
         '404': fromHere('./404.html'),
-        demo: fromHere('./demo.html'),
         'demo-frame': fromHere('./demo-frame.html'),
       },
     },

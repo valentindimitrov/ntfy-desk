@@ -18,7 +18,6 @@ const PAGES = [
   { file: 'index.html', route: '/' },
   { file: 'setup-instructions.html', route: '/setup-instructions' },
   { file: 'privacy-policy.html', route: '/privacy-policy' },
-  { file: 'demo.html', route: '/demo' },
   { file: '404.html', route: undefined },
 ];
 /** The store listings configured in install.ts: the only store addresses a page may contain */
@@ -58,13 +57,13 @@ afterAll(() => rmSync(output, { recursive: true, force: true }));
 describe.each(PAGES)('website page $file', ({ file, route }) => {
   it('loads nothing from another site', () => {
     const document = page(file);
-    // The home page's JSON-LD is data that no browser runs; any other script is refused. The demo page
-    // frames the demo frame, from this site, and nothing else.
+    // The home page's JSON-LD is data that no browser runs; any other script is refused. The home page
+    // frames the live demo, from this site, and nothing else.
     expect(
       document.querySelectorAll('script:not([type="application/ld+json"]), object, embed, video, audio, form, style, [style]'),
     ).toHaveLength(0);
     const frames = [...document.querySelectorAll('iframe')].map((frame) => frame.getAttribute('src'));
-    expect(frames).toEqual(file === 'demo.html' ? ['/demo-frame'] : []);
+    expect(frames).toEqual(file === 'index.html' ? ['/demo-frame'] : []);
     expect(document.querySelectorAll('script')).toHaveLength(file === 'index.html' ? 1 : 0);
     const loaded = [...document.querySelectorAll(':not(iframe)')].flatMap((element) => [
       ...LOADING.map((name) => element.getAttribute(name)),
@@ -78,7 +77,7 @@ describe.each(PAGES)('website page $file', ({ file, route }) => {
       expect(existsSync(join(output, url)), `${file}: ${url} is missing from the build`).toBe(true);
     }
     expect(document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content')).toBe(
-      file === 'demo.html' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY,
+      file === 'index.html' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY,
     );
   });
 
@@ -332,9 +331,10 @@ describe('website demo frame', () => {
     expect(headers).toContain(
       `/demo-frame\n  ! Content-Security-Policy\n  ! X-Frame-Options\n  Content-Security-Policy: ${DEMO_FRAME_POLICY}; frame-ancestors 'self'\n  X-Frame-Options: SAMEORIGIN\n  X-Robots-Tag: noindex\n`,
     );
-    expect(headers).toContain(
-      `/demo\n  ! Content-Security-Policy\n  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'\n`,
-    );
+    expect(headers).toContain(`/\n  ! Content-Security-Policy\n  Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'\n`);
     expect(DEMO_PAGE_POLICY).toBe(`${CONTENT_SECURITY_POLICY}; frame-src 'self'`);
+    // The demo had a page of its own before it moved to the top of the home page
+    expect(readFileSync(join(output, '_redirects'), 'utf8')).toMatch(/^\/demo \/#try 301$/m);
+    expect(page('index.html').getElementById('try')).not.toBeNull();
   });
 });

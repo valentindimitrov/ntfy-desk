@@ -59,7 +59,7 @@ The background owns the subscription, catch-up polls, received-message history, 
 | `utils/markdown.ts` | A small Markdown renderer that builds DOM nodes (no `innerHTML`). |
 | `utils/zip.ts`, `utils/stored-files.ts` | Several attachments as one ZIP; attachments waiting for the next send. |
 | `utils/extension-tab.ts` | Opens or focuses the extension's own tab. |
-| `website/demo/` | The website's demo (`/demo`): the popup's own page and code and the background's, run together in one page with stand-ins for the extension APIs (`browser.ts`, which the website build uses for `wxt/browser`) and an ntfy server inside the page (`server.ts`) that replaces `fetch`. Nothing in the demo can reach a network: its frame's Content-Security-Policy allows no connection. Not part of the extension's packages. |
+| `website/demo/` | The website's live demo (top of the home page): the popup's own page and code and the background's, run together in one page with stand-ins for the extension APIs (`browser.ts`, which the website build uses for `wxt/browser`) and an ntfy server inside the page (`server.ts`) that replaces `fetch`. Nothing in the demo can reach a network: its frame's Content-Security-Policy allows no connection. Not part of the extension's packages. |
 
 ## Configuration and storage
 

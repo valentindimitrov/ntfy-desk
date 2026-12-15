@@ -36,6 +36,8 @@ interface Subscription {
 const cache: ServerMessage[] = [];
 const subscriptions = new Set<Subscription>();
 const encoder = new TextEncoder();
+/** No delay while the demo starts, so the popup shows its content at once; then simulateLatency() */
+let latency = 0;
 const now = () => Math.floor(Date.now() / 1000);
 /** ntfy keeps messages and attachments 12 hours by default */
 const CACHE_DURATION = 12 * 60 * 60;
@@ -245,14 +247,18 @@ function remove(topic: string, sequence: string): Response {
   return Response.json(deletion);
 }
 
+/** Answers take a moment from now on, as over a network */
+export function simulateLatency(): void {
+  latency = 150;
+}
+
 /** fetch for the demo page: the ntfy server above, and no other address */
 export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const request = new Request(input, init);
   const url = new URL(request.url);
   if (url.origin !== ORIGIN) throw new TypeError('Failed to fetch: the demo works offline, with its own ntfy server only');
   if (request.signal.aborted) throw request.signal.reason;
-  // As over a network: the inbox and the Send button show their progress for a moment
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  if (latency > 0) await new Promise((resolve) => setTimeout(resolve, latency));
 
   const parts = url.pathname.split('/').filter(Boolean);
   const topics = parts[0]?.split(',') ?? [];

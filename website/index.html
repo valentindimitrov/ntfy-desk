@@ -47,18 +47,56 @@
             </p>
             <p class="muted">Works with ntfy.sh and self-hosted servers, in Chromium browsers 116 or later and Firefox 142 or later.</p>
             <div class="hero-actions">
+              <a class="secondary-button" href="#try">Try the interactive demo below <span aria-hidden="true">↓</span></a>
               <a class="primary-button" href="./setup-instructions">Get started <span aria-hidden="true">→</span></a>
-              <a class="secondary-button" href="./demo">Try it in your browser</a>
-              <a class="secondary-button" href="https://github.com/valentindimitrov/ntfy-desk">GitHub</a>
             </div>
           </div>
         </div>
-        <figure class="shot hero-shot">
-          <img
-            data-shot="overview"
-            alt="ntfy Desk in a browser tab. On the left, five topics with unread counts. In the middle, the inbox with a doorbell message, a high-priority disk usage warning with a chart image, and a backup report formatted with Markdown. On the right, the Send form with a title, a message, high priority and the tag warning."
-          />
-        </figure>
+        <div class="hero-demo" id="try">
+          <div class="demo-window">
+            <div class="demo-toolbar" aria-hidden="true">
+              <span class="demo-dots"><i></i><i></i><i></i></span>
+              <span class="demo-address">blog.example.org/quiet-notifications</span>
+              <span class="demo-action"></span>
+            </div>
+            <iframe
+              class="demo-frame"
+              src="/demo-frame"
+              width="800"
+              height="600"
+              title="Live demo of ntfy Desk: the extension's popup with sample topics and messages"
+              allow="clipboard-write"
+            ></iframe>
+            <noscript><p class="demo-noscript">The live demo runs the extension's code: it needs JavaScript.</p></noscript>
+          </div>
+          <div class="demo-notes">
+            <h2 id="try-title">Things to try</h2>
+            <p class="muted">
+              The popup above runs ntfy Desk's own code, with sample topics and messages. Nothing to install, and nothing leaves your
+              browser.
+            </p>
+            <ul class="demo-tries">
+              <li><strong>Inbox</strong> Pick a topic on the left, search, mark messages as read or delete them.</li>
+              <li>
+                <strong>Send</strong> Choose a topic, a priority and tags, and send: the message comes back into the inbox, as it would from
+                your server. <em>home-lab</em> has send defaults, high priority and the tag <em>warning</em>.
+              </li>
+              <li>
+                <strong>Wait a few seconds</strong> A new message arrives on <em>deploys</em>, with its desktop notification. That topic
+                notifies only for high and urgent messages; <em>backups</em> never does.
+              </li>
+              <li>
+                <strong>Settings</strong> The gear: the server, the topics with their notification rules, how many messages to keep, the
+                theme and layout, keyboard shortcuts and backups.
+              </li>
+            </ul>
+            <p class="demo-note">
+              The demo's ntfy server, <em>ntfy.example.com</em>, is part of this page and can't connect anywhere, your server included.
+              Desktop notifications are drawn inside the demo, and what would open a browser tab tells you so instead. Everything resets
+              when you leave the page. On a screen narrower than the popup, the demo is the same popup, scaled down.
+            </p>
+          </div>
+        </div>
       </section>
 
       <div id="features">

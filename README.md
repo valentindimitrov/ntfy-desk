@@ -14,9 +14,9 @@ notifications and wait in an inbox per topic; send a note, a file or the page yo
 [![ntfy Desk with its topic list, inbox and Send form](assets/store-listings/screenshots/overview-light.png)](https://ntfy-desk.minddevops.eu)
 
 > [!IMPORTANT]
-> ntfy Desk is in review at Firefox Add-ons and the Chrome Web Store (Chrome, Edge and Vivaldi). Until it is published there,
-> install a release build using the [instructions below](#install). It works with ntfy.sh and self-hosted servers,
-> in Chromium browsers 116+ and Firefox 142+. It is unofficial and not affiliated with the ntfy project.
+> Install ntfy Desk from the [Chrome Web Store](https://chromewebstore.google.com/detail/ntfy-desk/hiackjkcdodfgcfnpgdehfekanlfbibh)
+> (Chrome, Edge, Vivaldi and other Chromium browsers 116+) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/ntfy-desk/)
+> (Firefox 142+). It works with ntfy.sh and self-hosted servers. It is unofficial and not affiliated with the ntfy project.
 
 ## What it does
 
@@ -31,10 +31,13 @@ notifications and wait in an inbox per topic; send a note, a file or the page yo
 
 ## Install
 
-Published versions, extension ZIPs and matching source archives are available on [GitHub Releases](https://github.com/valentindimitrov/ntfy-desk/releases) when a release is published. For preview builds, use the `ntfy-desk` artifact on a successful [CI run](https://github.com/valentindimitrov/ntfy-desk/actions/workflows/ci.yml). Downloading a CI artifact requires signing in to GitHub.
+- **Chrome Web Store**: [ntfy Desk](https://chromewebstore.google.com/detail/ntfy-desk/hiackjkcdodfgcfnpgdehfekanlfbibh), for Chrome, Edge, Vivaldi and other Chromium browsers 116 or later.
+- **Firefox Add-ons**: [ntfy Desk](https://addons.mozilla.org/firefox/addon/ntfy-desk/), for Firefox 142 or later.
+
+To install a build by hand instead: published versions, extension ZIPs and matching source archives are available on [GitHub Releases](https://github.com/valentindimitrov/ntfy-desk/releases) when a release is published. For preview builds, use the `ntfy-desk` artifact on a successful [CI run](https://github.com/valentindimitrov/ntfy-desk/actions/workflows/ci.yml). Downloading a CI artifact requires signing in to GitHub.
 
 - **Chromium 116 or later**. Download and extract the `-chrome.zip` file. Open the browser's extensions page, turn on **Developer mode**, then choose **Load unpacked** and select the folder containing `manifest.json`.
-- **Firefox 142 or later**. For a permanent installation, use a signed add-on when one becomes available. The Firefox ZIP from GitHub is for [temporary testing](#load-a-local-build). [Firefox signing and distribution](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
+- **Firefox 142 or later**. For a permanent installation, use the signed add-on from Firefox Add-ons. The Firefox ZIP from GitHub is for [temporary testing](#load-a-local-build). [Firefox signing and distribution](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/)
 
 ntfy Desk doesn't run in private windows: its drafts, queued files and messages are stored with the regular profile.
 

@@ -3,9 +3,9 @@
 
 export const INSTALL = {
   /** Chrome Web Store listing (Chrome, Edge, Vivaldi and other Chromium browsers 116 or later) */
-  chromeWebStore: '',
+  chromeWebStore: 'https://chromewebstore.google.com/detail/ntfy-desk/hiackjkcdodfgcfnpgdehfekanlfbibh',
   /** Firefox Add-ons listing (Firefox 142 or later) */
-  firefoxAddons: '',
+  firefoxAddons: 'https://addons.mozilla.org/firefox/addon/ntfy-desk/',
   /** Extension ZIPs and the matching source archive of each release */
   githubReleases: 'https://github.com/valentindimitrov/ntfy-desk/releases',
   /** Whether a visitor can open the repository; while false, the pages say its links don't work yet */

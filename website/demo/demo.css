@@ -1,5 +1,13 @@
 /* The demo frame's own parts (ui.ts): simulated desktop notifications and notes, in the extension's colours */
 
+/*
+ * Nothing until the popup has its content (main.ts sets data-ready), as the toolbar popup opens: the empty
+ * page would otherwise show for a moment. A start that failed shows its message.
+ */
+body:not([data-ready='true']):not(:has(.startup-error)) > * {
+  visibility: hidden;
+}
+
 .demo-toasts {
   position: fixed;
   top: 54px;

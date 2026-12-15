@@ -21,11 +21,11 @@ export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
 export const CONTENT_SECURITY_POLICY =
   "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'";
 
-/** The demo page (/demo): the same, and the one frame it shows, the demo frame from this site */
+/** The home page, which shows the live demo: the same, and the one frame it shows, the demo frame from this site */
 export const DEMO_PAGE_POLICY = `${CONTENT_SECURITY_POLICY}; frame-src 'self'`;
 
 /**
- * The demo frame (/demo-frame): the extension's popup and background code run there, so it is the one page
+ * The demo frame (/demo-frame, shown on the home page): the extension's popup and background code run there, so it is the one page
  * with scripts, from this site only. No connection to anything (connect-src 'none'): its ntfy server is
  * code in the page (website/demo/server.ts). Inline styles because the popup's own page has them, as the
  * extension's packages do.
@@ -45,7 +45,7 @@ export const HEADERS_FILE = `/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
-/demo
+/
   ! Content-Security-Policy
   Content-Security-Policy: ${DEMO_PAGE_POLICY}; frame-ancestors 'none'
 
@@ -217,7 +217,7 @@ export function renderPage(html: string, page: string, root: string, production:
     output = output.replace(
       '<meta charset="UTF-8" />',
       () =>
-        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${page === 'demo' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY}" />`,
+        `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${page === 'index' ? DEMO_PAGE_POLICY : CONTENT_SECURITY_POLICY}" />`,
     );
   }
   return output;

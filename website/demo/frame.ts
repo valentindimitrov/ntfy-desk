@@ -3,19 +3,26 @@
 // ./server.ts. Order matters: fetch is replaced and the settings saved before the background starts, and the
 // popup starts once the background has synced, as when the toolbar button is clicked on a running browser.
 
+// The popup's stylesheet with the page, not with main.ts: the page would show unstyled until then
+import '@/assets/styles.css';
 import { browser } from './browser';
-import { demoFetch, publishSample, seedServer } from './server';
+import { demoFetch, publishSample, seedServer, simulateLatency } from './server';
 import { LIVE_MESSAGE, SYNC_SETTINGS } from './sample';
 
 // Every request of the extension's code goes to the demo's server; no other address answers
 window.fetch = demoFetch;
 
-/** Below the toolbar popup's width, the frame shows the extension's tab view, which fits any width */
-if (window.innerWidth < 800) {
-  const url = new URL(location.href);
-  url.searchParams.set('mode', 'page');
-  history.replaceState(null, '', url);
+/**
+ * Always the toolbar popup, 800 × 600 as in the browser. A frame narrower than that (a phone; the home page keeps
+ * it at 4:3) shows the same popup scaled down, rather than another layout.
+ */
+function fitPopup(): void {
+  const scale = Math.min(1, window.innerWidth / 800);
+  if (scale < 1) document.documentElement.style.setProperty('zoom', String(scale));
+  else document.documentElement.style.removeProperty('zoom');
 }
+fitPopup();
+window.addEventListener('resize', fitPopup);
 
 async function start(): Promise<void> {
   const readIds = seedServer();
@@ -34,6 +41,8 @@ async function start(): Promise<void> {
   await browser.runtime.sendMessage({ action: 'setRead', ids: readIds, read: true });
 
   await import('@/entrypoints/popup/main');
+  // From now on as over a network: the Send button and the inbox show their progress for a moment
+  simulateLatency();
 
   // A new message while the visitor looks: it arrives over the live subscription, with its notification
   const { afterSeconds, ...live } = LIVE_MESSAGE;
